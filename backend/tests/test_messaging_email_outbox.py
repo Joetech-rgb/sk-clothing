@@ -1,8 +1,9 @@
 """The outbox sends email as well as SMS: queued once per key, sent through the email provider,
 bodies cleared at the end, failures retried or given up on exactly as for SMS."""
 
+from typing import Any
+
 import pytest
-from pytest_django.fixtures import SettingsWrapper
 
 from apps.messaging import services
 from apps.messaging.factory import fake_email, fake_sms
@@ -13,7 +14,7 @@ pytestmark = pytest.mark.django_db
 
 
 @pytest.fixture(autouse=True)
-def _use_fake_email(settings: SettingsWrapper) -> FakeEmailProvider:
+def _use_fake_email(settings: Any) -> FakeEmailProvider:
     settings.EMAIL_PROVIDER = "fake"
     fake = fake_email()
     fake.sent.clear()
@@ -114,7 +115,7 @@ def test_a_permanent_failure_gives_up_and_clears_the_body(
 
 
 def test_a_missing_email_setting_is_retried_not_lost(
-    settings: SettingsWrapper, monkeypatch: pytest.MonkeyPatch
+    settings: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     settings.EMAIL_PROVIDER = ""
     settings.DEBUG = False
@@ -126,7 +127,7 @@ def test_a_missing_email_setting_is_retried_not_lost(
     assert message.body == "Plain text"
 
 
-def test_sms_still_goes_through_the_sms_provider(settings: SettingsWrapper) -> None:
+def test_sms_still_goes_through_the_sms_provider(settings: Any) -> None:
     settings.SMS_PROVIDER = "fake"
     before = len(fake_sms().sent)
     message, _ = services.queue_sms(
