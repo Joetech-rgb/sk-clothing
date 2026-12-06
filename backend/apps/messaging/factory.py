@@ -12,7 +12,7 @@ from importlib import import_module
 
 from django.conf import settings
 
-from .providers import FakeSmsProvider, SmsProvider
+from .providers import EmailProvider, FakeEmailProvider, FakeSmsProvider, SmsProvider
 
 
 class ProviderNotConfigured(RuntimeError):
@@ -43,4 +43,27 @@ def get_sms_provider() -> SmsProvider:
     module, _, attribute = name.rpartition(".")
     if not module:
         raise ProviderNotConfigured(f"SMS_PROVIDER {name!r} is not a dotted path")
+    return getattr(import_module(module), attribute)()
+
+
+_fake_email = FakeEmailProvider()
+
+
+def fake_email() -> FakeEmailProvider:
+    """The shared fake, so tests can read what was 'sent'."""
+    return _fake_email
+
+
+def get_email_provider() -> EmailProvider:
+    """EMAIL_PROVIDER (a setting or an environment variable) picks it, like SMS_PROVIDER."""
+    name = getattr(settings, "EMAIL_PROVIDER", "") or os.environ.get("EMAIL_PROVIDER", "")
+    if name == "fake" or (not name and settings.DEBUG):
+        if _deployed():
+            raise ProviderNotConfigured("the fake email provider cannot be used when deployed")
+        return _fake_email
+    if not name:
+        raise ProviderNotConfigured("EMAIL_PROVIDER is not set")
+    module, _, attribute = name.rpartition(".")
+    if not module:
+        raise ProviderNotConfigured(f"EMAIL_PROVIDER {name!r} is not a dotted path")
     return getattr(import_module(module), attribute)()
