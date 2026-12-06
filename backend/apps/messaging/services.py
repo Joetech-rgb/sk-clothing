@@ -127,7 +127,10 @@ def deliver(message_id: int) -> str:
         result = _send(message)
     except Exception as exc:  # a provider bug or a missing setting must not lose the message
         logger.warning(
-            "%s send raised %s for outbox message %s", message.channel, type(exc).__name__, message.pk
+            "%s send raised %s for outbox message %s",
+            message.channel,
+            type(exc).__name__,
+            message.pk,
         )
         result = SendResult(accepted=False, error="provider_exception", retryable=True)
     return _finish(message, result)
