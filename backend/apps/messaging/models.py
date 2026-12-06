@@ -1,9 +1,10 @@
 """The outbox: messages waiting to be sent, written in the same transaction as the event that
 caused them, so a message is never lost and (with its idempotency key) never sent twice.
 
-The recipient is stored in E.164 and the body only while the message is waiting: both are cleared
-or never logged. The body is blanked as soon as the message reaches a final state, because some
-bodies hold a delivery code.
+The recipient is stored (an E.164 phone number for SMS, an address for email) and the body only
+while the message is waiting: both are cleared or never logged. The body (and the HTML version of
+an email) is blanked as soon as the message reaches a final state, because some bodies hold a
+delivery code.
 """
 
 from django.db import models
@@ -17,10 +18,12 @@ class OutboxMessage(models.Model):
         SENT = "sent", "sent"
         FAILED = "failed", "failed"  # gave up: not retryable, or out of attempts
 
-    channel = models.CharField(max_length=8, default="sms")
-    recipient = models.CharField(max_length=32)  # E.164. Never logged.
+    channel = models.CharField(max_length=8, default="sms")  # "sms" or "email"
+    recipient = models.CharField(max_length=254)  # E.164 number or email address. Never logged.
     template = models.CharField(max_length=64)  # which message this is, e.g. "delivery_code"
+    subject = models.CharField(max_length=200, blank=True)  # email only
     body = models.TextField(blank=True)  # cleared once the message is sent or has failed
+    html_body = models.TextField(blank=True)  # email only; cleared together with body
     idempotency_key = models.CharField(max_length=128, unique=True)
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
     attempts = models.PositiveSmallIntegerField(default=0)
