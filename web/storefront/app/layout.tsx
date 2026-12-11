@@ -1,33 +1,61 @@
 import type { Metadata, Viewport } from "next";
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import { PageContainer, SiteFooter, SiteHeader } from "@sk/ui";
+import { AccountLink } from "../components/AccountLink";
+import { BottomTabBar } from "../components/BottomTabBar";
 import { CartLink } from "../components/CartLink";
+import { InstallPrompt } from "../components/InstallPrompt";
+import { ServiceWorkerRegister } from "../components/ServiceWorkerRegister";
 import "./globals.css";
+
+// Self-hosted by Next at build time: no request to Google when a customer opens the site.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "S.K Clothing", template: "%s | S.K Clothing" },
   description: "S.K Clothing online store",
+  appleWebApp: { capable: true, title: "S.K Clothing", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#0f1e54",
 };
 
 const NAV = [
-  { label: "Products", href: "/products" },
+  { label: "Home", href: "/" },
+  { label: "Shop", href: "/products" },
   { label: "Track order", href: "/orders" },
 ] as const;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="flex min-h-dvh flex-col">
-        <SiteHeader shopName="S.K Clothing" nav={NAV} linkAs={Link} actions={<CartLink />} />
+    <html lang="en" className={`${jakarta.variable} ${playfair.variable}`}>
+      <body className="flex min-h-dvh flex-col pb-16 md:pb-0">
+        <SiteHeader
+          shopName="S.K Clothing"
+          nav={NAV}
+          linkAs={Link}
+          actions={
+            <>
+              <AccountLink />
+              <CartLink />
+            </>
+          }
+        />
         <main id="main" className="flex-1">
           <PageContainer>{children}</PageContainer>
         </main>
-        <SiteFooter>S.K Clothing. Prices are in GHS.</SiteFooter>
+        <SiteFooter>
+          <p className="font-display text-lg">S.K Clothing</p>
+          <p className="mt-1 text-white/80">Clothing and accessories, delivered to your door.</p>
+        </SiteFooter>
+        <BottomTabBar />
+        <ServiceWorkerRegister />
+        <InstallPrompt />
       </body>
     </html>
   );

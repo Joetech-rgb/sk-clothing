@@ -9,10 +9,8 @@ export function SiteFooter({
   className?: string;
 }) {
   return (
-    <footer className={cn("border-t border-line bg-surface-muted", className)}>
-      <div className="mx-auto max-w-5xl px-4 py-6 text-sm text-ink-muted">
-        {children}
-      </div>
+    <footer className={cn("bg-navy text-white", className)}>
+      <div className="mx-auto max-w-6xl px-4 py-8 text-sm">{children}</div>
     </footer>
   );
 }
