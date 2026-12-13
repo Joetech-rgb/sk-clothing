@@ -12,7 +12,8 @@ export type LinkLike =
   | ComponentType<{ href: string; className?: string; children?: ReactNode }>;
 
 export interface SiteHeaderProps {
-  shopName: string;
+  /** The shop's name or logo. Its text is the home link's accessible name. */
+  shopName: ReactNode;
   nav: readonly NavItem[];
   linkAs?: LinkLike;
   /** Right-hand slot, for example the cart and sign-in links supplied by the app. */
@@ -41,7 +42,7 @@ export function SiteHeader({ shopName, nav, linkAs, actions, className }: SiteHe
         Skip to content
       </a>
       <div className="mx-auto flex max-w-6xl items-center gap-x-4 px-4 py-2">
-        <L href="/" className={cn(linkStyle, "font-display text-xl font-semibold tracking-tight")}>
+        <L href="/" className={cn(linkStyle, "pl-0")}>
           {shopName}
         </L>
         <nav aria-label="Main" className="hidden flex-1 items-center gap-1 md:flex">

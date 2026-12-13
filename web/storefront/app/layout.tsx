@@ -6,7 +6,10 @@ import { AccountLink } from "../components/AccountLink";
 import { BottomTabBar } from "../components/BottomTabBar";
 import { CartLink } from "../components/CartLink";
 import { InstallPrompt } from "../components/InstallPrompt";
+import { Logo } from "../components/Logo";
 import { ServiceWorkerRegister } from "../components/ServiceWorkerRegister";
+import { Splash } from "../components/Splash";
+import { SPLASH_KEY } from "../lib/splash";
 import "./globals.css";
 
 // Self-hosted by Next at build time: no request to Google when a customer opens the site.
@@ -31,12 +34,22 @@ const NAV = [
   { label: "Track order", href: "/orders" },
 ] as const;
 
+// Runs before the first paint, so a splash that already played this session never flashes again.
+const SPLASH_GUARD = `try{var s=sessionStorage.getItem(${JSON.stringify(SPLASH_KEY)});var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(s||r){document.documentElement.setAttribute("data-splash","skip")}}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${playfair.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_GUARD }} />
+        <noscript>
+          <style>{".splash{display:none}"}</style>
+        </noscript>
+      </head>
       <body className="flex min-h-dvh flex-col pb-16 md:pb-0">
+        <Splash />
         <SiteHeader
-          shopName="S.K Clothing"
+          shopName={<Logo />}
           nav={NAV}
           linkAs={Link}
           actions={

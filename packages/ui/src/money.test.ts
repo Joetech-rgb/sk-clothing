@@ -3,16 +3,16 @@ import { formatGhs } from "./money";
 
 describe("formatGhs", () => {
   it.each([
-    [0, "GHS 0.00"],
-    [1, "GHS 0.01"],
-    [9, "GHS 0.09"],
-    [99, "GHS 0.99"],
-    [100, "GHS 1.00"],
-    [5000, "GHS 50.00"],
-    [123456, "GHS 1,234.56"],
-    [100000000, "GHS 1,000,000.00"],
-    [-2550, "-GHS 25.50"],
-    [Number.MAX_SAFE_INTEGER, "GHS 90,071,992,547,409.91"],
+    [0, "GH₵ 0.00"],
+    [1, "GH₵ 0.01"],
+    [9, "GH₵ 0.09"],
+    [99, "GH₵ 0.99"],
+    [100, "GH₵ 1.00"],
+    [5000, "GH₵ 50.00"],
+    [123456, "GH₵ 1,234.56"],
+    [100000000, "GH₵ 1,000,000.00"],
+    [-2550, "-GH₵ 25.50"],
+    [Number.MAX_SAFE_INTEGER, "GH₵ 90,071,992,547,409.91"],
   ])("formats %i pesewas as %s", (input, expected) => {
     expect(formatGhs(input)).toBe(expected);
   });

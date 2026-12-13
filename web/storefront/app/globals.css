@@ -14,3 +14,52 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
+
+/* Opening splash: a soft sky-blue glow behind the logo. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  transition: opacity 0.5s ease-out;
+}
+.splash-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.splash-glow {
+  position: absolute;
+  width: 20rem;
+  height: 20rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(0, 149, 232, 0.35) 0%,
+    rgba(15, 30, 84, 0.12) 45%,
+    transparent 70%
+  );
+  animation: splash-pulse 1.6s ease-in-out infinite;
+}
+@keyframes splash-pulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-glow {
+    animation: none;
+  }
+}
+/* Set by a tiny script in the page head when the splash has already played this session. */
+html[data-splash="skip"] .splash {
+  display: none;
+}
