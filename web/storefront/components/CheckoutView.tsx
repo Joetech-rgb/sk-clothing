@@ -19,6 +19,7 @@ import type { CheckoutErrors } from "../lib/checkout/server-errors";
 import { browserSession, saveLastOrder } from "../lib/orders/session";
 import { CheckoutForm } from "./CheckoutForm";
 import type { StationOption } from "./CheckoutForm";
+import { CheckoutSteps } from "./CheckoutSteps";
 import { DoorstepLocationPicker, MAP_CONFIGURED } from "./DoorstepLocationPicker";
 
 interface QuoteState {
@@ -137,8 +138,8 @@ export function CheckoutView() {
 
   if (cart.length === 0) {
     return (
-      <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Checkout</h1>
+      <div className="flex flex-col gap-4">
+        <h1 className="font-display text-3xl font-semibold">Checkout</h1>
         <p className="text-ink-muted">Your cart is empty.</p>
         <Link
           href="/products"
@@ -151,30 +152,44 @@ export function CheckoutView() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Checkout</h1>
-      <Card>
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-ink">Subtotal</span>
-          <span className="font-semibold tabular-nums text-ink">{subtotal ?? "Checking prices"}</span>
-        </div>
-        <p className="mt-2 text-sm text-ink-muted">
-          Delivery is shown once you choose how to get your order. The total is confirmed when you
-          place the order.
-        </p>
-      </Card>
-      <CheckoutForm
-        stations={stations}
-        codAllowed={quote?.codAllowed ?? false}
-        doorstepAvailable={MAP_CONFIGURED}
-        renderLocationPicker={(props) => <DoorstepLocationPicker {...props} />}
-        onDeliveryChange={setSelection}
-        deliveryNote={quote?.text ?? quoteError ?? undefined}
-        submitting={submitting}
-        serverError={problem?.general ?? undefined}
-        serverFieldErrors={problem?.fields}
-        onSubmit={submit}
-      />
+    <div className="flex flex-col gap-5">
+      <CheckoutSteps current={2} />
+      <h1 className="font-display text-3xl font-semibold">Checkout</h1>
+      <p className="rounded-control bg-surface-muted p-3 text-ink">
+        <span className="font-semibold">Guest checkout.</span> You do not need an account to order.
+      </p>
+
+      <div className="grid gap-5 md:grid-cols-[1fr_20rem] md:items-start">
+        <CheckoutForm
+          stations={stations}
+          codAllowed={quote?.codAllowed ?? false}
+          doorstepAvailable={MAP_CONFIGURED}
+          renderLocationPicker={(props) => <DoorstepLocationPicker {...props} />}
+          onDeliveryChange={setSelection}
+          deliveryNote={quote?.text ?? quoteError ?? undefined}
+          submitting={submitting}
+          serverError={problem?.general ?? undefined}
+          serverFieldErrors={problem?.fields}
+          onSubmit={submit}
+        />
+
+        <Card className="flex flex-col gap-3 md:sticky md:top-20">
+          <h2 className="font-display text-lg font-semibold">Order summary</h2>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-ink-muted">Subtotal</span>
+            <span className="font-semibold tabular-nums text-ink">{subtotal ?? "Checking prices"}</span>
+          </div>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-ink-muted">Delivery</span>
+            <span className="text-right text-ink">
+              {quote?.text.replace(/^(Delivery|Pickup): /, "") ?? "Choose how to get your order"}
+            </span>
+          </div>
+          <p className="border-t border-line pt-3 text-sm text-ink-muted">
+            The total is confirmed when you place the order.
+          </p>
+        </Card>
+      </div>
     </div>
   );
 }

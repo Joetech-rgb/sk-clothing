@@ -25,10 +25,7 @@ export interface CheckoutFormProps {
   stations: readonly StationOption[];
   /** `cod_allowed` from the server's delivery quote. */
   codAllowed: boolean;
-  /**
-   * Doorstep needs a pinned map location (the server requires coordinates), so it stays
-   * off unless the map is configured.
-   */
+  /** Doorstep needs a pinned map location, so it stays off unless the map is configured. */
   doorstepAvailable?: boolean;
   /** Offer "my station is not listed". Turn off if staff cannot set a fee for unlisted stations. */
   allowUnlistedStation?: boolean;
@@ -57,8 +54,9 @@ const METHODS: ReadonlyArray<{ value: DeliveryMethod; label: string }> = [
   { value: "doorstep", label: "Deliver to my door" },
 ];
 
-const radioRow =
-  "flex min-h-11 items-center gap-3 rounded-control border border-line px-3 text-base";
+const choice =
+  "flex min-h-12 items-center gap-3 rounded-control border border-line px-3 text-base " +
+  "has-[:checked]:border-accent has-[:checked]:bg-surface-muted";
 
 export function CheckoutForm({
   stations,
@@ -109,34 +107,36 @@ export function CheckoutForm({
 
   return (
     <Card>
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
         {serverError && (
           <p role="alert" className="text-danger">
             {serverError}
           </p>
         )}
 
-        <Input
-          label="Your name"
-          autoComplete="name"
-          value={form.name}
-          error={shown.name}
-          onChange={(e) => dispatch({ type: "set_field", field: "name", value: e.target.value })}
-        />
-        <Input
-          label="Phone number"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          value={form.phone}
-          error={shown.phone}
-          onChange={(e) => dispatch({ type: "set_field", field: "phone", value: e.target.value })}
-        />
+        <div className="flex flex-col gap-4">
+          <Input
+            label="Full name"
+            autoComplete="name"
+            value={form.name}
+            error={shown.name}
+            onChange={(e) => dispatch({ type: "set_field", field: "name", value: e.target.value })}
+          />
+          <Input
+            label="Phone number"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={form.phone}
+            error={shown.phone}
+            onChange={(e) => dispatch({ type: "set_field", field: "phone", value: e.target.value })}
+          />
+        </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm font-medium">How do you want to get your order?</legend>
+          <legend className="mb-1 font-display text-lg font-semibold">Delivery</legend>
           {methods.map((m) => (
-            <label key={m.value} className={radioRow}>
+            <label key={m.value} className={choice}>
               <input
                 type="radio"
                 name="method"
@@ -207,6 +207,14 @@ export function CheckoutForm({
                 dispatch({ type: "set_field", field: "address", value: e.target.value })
               }
             />
+            <Input
+              label="Landmark or delivery note (optional)"
+              placeholder="For example: near A&C Mall"
+              value={form.landmark}
+              onChange={(e) =>
+                dispatch({ type: "set_field", field: "landmark", value: e.target.value })
+              }
+            />
             {renderLocationPicker?.({
               value: pin,
               onChange: (v) =>
@@ -221,36 +229,36 @@ export function CheckoutForm({
         )}
 
         {deliveryNote && (
-          <p aria-live="polite" className="text-ink">
+          <p aria-live="polite" className="rounded-control bg-surface-muted p-3 text-ink">
             {deliveryNote}
           </p>
         )}
 
-        {codAllowed && (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">How do you want to pay?</legend>
-            <label className={radioRow}>
-              <input
-                type="radio"
-                name="payment"
-                value="online"
-                checked={form.payment === "online"}
-                onChange={() => dispatch({ type: "set_payment", payment: "online" })}
-              />
-              Pay online
-            </label>
-            <label className={radioRow}>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 font-display text-lg font-semibold">Payment</legend>
+          <label className={choice}>
+            <input
+              type="radio"
+              name="payment"
+              value="online"
+              checked={payment === "online"}
+              onChange={() => dispatch({ type: "set_payment", payment: "online" })}
+            />
+            Pay online (Mobile Money or card)
+          </label>
+          {codAllowed && (
+            <label className={choice}>
               <input
                 type="radio"
                 name="payment"
                 value="cod"
-                checked={form.payment === "cod"}
+                checked={payment === "cod"}
                 onChange={() => dispatch({ type: "set_payment", payment: "cod" })}
               />
               Pay when it arrives
             </label>
-          </fieldset>
-        )}
+          )}
+        </fieldset>
 
         {payment === "online" && (
           <Input
@@ -264,7 +272,7 @@ export function CheckoutForm({
           />
         )}
 
-        <Button type="submit" fullWidth disabled={submitting}>
+        <Button type="submit" fullWidth disabled={submitting} className="min-h-12 text-lg">
           {submitting ? "Please wait" : "Continue"}
         </Button>
       </form>

@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, PriceTierList, QuantityInput, VariantPicker } from "@sk/ui";
+import { Button, PriceTierList, QuantityInput } from "@sk/ui";
 import type { PriceTier, VariantOption } from "@sk/ui";
 import { priceCart } from "../lib/api/endpoints";
 import { describeError } from "../lib/api/errors";
 import { useCart } from "../lib/cart/use-cart";
+import { VariantSelector } from "./VariantSelector";
 
 export interface ProductPurchaseProps {
   productSlug: string;
@@ -21,9 +22,8 @@ interface PriceText {
 }
 
 /**
- * Choose an option and a quantity, see the server's price for exactly that, then add it to
- * the cart or buy now. Every price shown here comes from the server; this line is priced on its
- * own, and the cart page prices all lines together.
+ * Choose size and colour and a quantity, see the server's price for exactly that, then add it to
+ * the cart or go straight to checkout. Every price shown comes from the server.
  */
 export function ProductPurchase({
   productSlug,
@@ -73,10 +73,11 @@ export function ProductPurchase({
   }
 
   const tiers = variantId === null ? [] : (tiersByVariant[variantId] ?? []);
+  const selected = variants.find((v) => v.id === variantId);
 
   return (
-    <div className="flex flex-col gap-4">
-      <VariantPicker
+    <div className="flex flex-col gap-5">
+      <VariantSelector
         variants={variants}
         selectedId={variantId}
         onSelect={(id) => {
@@ -85,20 +86,25 @@ export function ProductPurchase({
         }}
       />
 
+      {selected?.note && <p className="text-sm font-medium text-danger">{selected.note}</p>}
+
       {tiers.length > 0 && <PriceTierList tiers={tiers} />}
 
-      <QuantityInput
-        value={quantity}
-        onChange={(next) => {
-          setQuantity(next);
-          setAdded(false);
-        }}
-      />
+      <div className="flex flex-col gap-1">
+        <span className="text-sm font-medium">Quantity</span>
+        <QuantityInput
+          value={quantity}
+          onChange={(next) => {
+            setQuantity(next);
+            setAdded(false);
+          }}
+        />
+      </div>
 
       <div aria-live="polite" className="min-h-6 text-ink">
-        {variantId === null && <p className="text-ink-muted">Choose an option to see the price.</p>}
+        {variantId === null && <p className="text-ink-muted">Choose your options to see the price.</p>}
         {price && (
-          <p>
+          <p className="text-lg">
             <span className="tabular-nums">{price.unit}</span>
             <span className="text-ink-muted"> each, total </span>
             <span className="font-semibold tabular-nums">{price.total}</span>
@@ -112,22 +118,18 @@ export function ProductPurchase({
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          variant="secondary"
-          fullWidth
-          disabled={variantId === null}
-          onClick={() => setAdded(addToCart())}
-        >
-          Add to cart
+        <Button fullWidth disabled={variantId === null} onClick={() => setAdded(addToCart())}>
+          Add to Cart
         </Button>
         <Button
+          variant="sky"
           fullWidth
           disabled={variantId === null}
           onClick={() => {
             if (addToCart()) router.push("/checkout");
           }}
         >
-          Buy now
+          Guest Checkout
         </Button>
       </div>
       {added && (

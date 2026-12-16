@@ -32,6 +32,7 @@ const NAV = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/products" },
   { label: "Track order", href: "/orders" },
+  { label: "Investors", href: "/investors" },
 ] as const;
 
 // Runs before the first paint, so a splash that already played this session never flashes again.

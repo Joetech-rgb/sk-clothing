@@ -6,7 +6,7 @@ export interface ProductCardProps {
   href: string;
   imageUrl?: string | null;
   imageAlt?: string;
-  /** The server's ready-made price text, for example "GHS 12.00". */
+  /** The server's ready-made price text, for example "GH₵ 12.00". */
   priceFromDisplay?: string | null;
   inStock: boolean;
   hasWholesale?: boolean;
@@ -27,12 +27,17 @@ export function ProductCard({
 }: ProductCardProps) {
   const L: LinkLike = linkAs ?? "a";
   return (
-    <article className={cn("flex flex-col gap-2", className)}>
+    <article
+      className={cn(
+        "flex flex-col gap-2 rounded-card border border-line bg-surface p-2 transition-shadow hover:shadow-md",
+        className,
+      )}
+    >
       <L
         href={href}
-        className="flex flex-col gap-2 rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="flex flex-col gap-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <div className="aspect-square w-full overflow-hidden rounded-card bg-surface-muted">
+        <div className="aspect-square w-full overflow-hidden rounded-control bg-surface-muted">
           {imageUrl && (
             <img
               src={imageUrl}
@@ -43,16 +48,16 @@ export function ProductCard({
             />
           )}
         </div>
-        <h3 className="text-base font-medium text-ink">{name}</h3>
+        <h3 className="px-1 text-base font-medium text-ink">{name}</h3>
       </L>
       {priceFromDisplay && (
-        <p className="text-ink">
+        <p className="px-1 text-ink">
           <span className="text-sm text-ink-muted">From </span>
           <span className="font-semibold tabular-nums">{priceFromDisplay}</span>
         </p>
       )}
       {(!inStock || hasWholesale) && (
-        <p className="text-sm text-ink-muted">
+        <p className="px-1 pb-1 text-sm text-ink-muted">
           {!inStock && <span>Sold out</span>}
           {!inStock && hasWholesale && <span> · </span>}
           {hasWholesale && <span>Wholesale prices</span>}

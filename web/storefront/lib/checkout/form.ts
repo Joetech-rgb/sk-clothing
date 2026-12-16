@@ -6,7 +6,6 @@
  *
  * Shapes follow POST /api/v1/orders/ (station_name, latitude, longitude, address,
  * payment_method "online" | "cod") and payments/initialize (email).
- * The delivery method strings are PROVISIONAL until delivery/fees.py is checked.
  */
 
 export type DeliveryMethod = "pickup" | "station" | "doorstep";
@@ -23,6 +22,8 @@ export interface CheckoutForm {
   /** True when the customer chose "my station is not listed" and types the name. */
   stationTyped: boolean;
   address: string;
+  /** An optional landmark or delivery note, sent together with the address. */
+  landmark: string;
   latitude: number | null;
   longitude: number | null;
   payment: PaymentChoice;
@@ -36,6 +37,7 @@ export const EMPTY_FORM: CheckoutForm = {
   stationName: "",
   stationTyped: false,
   address: "",
+  landmark: "",
   latitude: null,
   longitude: null,
   payment: "online",
@@ -44,7 +46,7 @@ export const EMPTY_FORM: CheckoutForm = {
 export type FormAction =
   | {
       type: "set_field";
-      field: "name" | "phone" | "email" | "address" | "stationName";
+      field: "name" | "phone" | "email" | "address" | "landmark" | "stationName";
       value: string;
     }
   | { type: "set_method"; method: DeliveryMethod }
@@ -114,6 +116,16 @@ export type CheckoutValues =
   | ({ method: "station"; stationName: string } & Common)
   | ({ method: "doorstep"; address: string; latitude: number; longitude: number } & Common);
 
+const ADDRESS_LIMIT = 300;
+
+/** The address with the landmark added in brackets, cut to the length the server accepts. */
+export function joinAddress(address: string, landmark: string): string {
+  const place = address.trim();
+  const note = landmark.trim();
+  const joined = note === "" ? place : `${place} (${note})`;
+  return joined.slice(0, ADDRESS_LIMIT);
+}
+
 /** Trimmed values for the chosen method only. Call after missingFields found nothing. */
 export function toValues(form: CheckoutForm, codAllowed: boolean): CheckoutValues {
   const base: Common = {
@@ -134,7 +146,7 @@ export function toValues(form: CheckoutForm, codAllowed: boolean): CheckoutValue
       return {
         method: "doorstep",
         ...base,
-        address: form.address.trim(),
+        address: joinAddress(form.address, form.landmark),
         latitude: form.latitude,
         longitude: form.longitude,
       };

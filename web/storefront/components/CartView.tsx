@@ -13,6 +13,7 @@ import {
   toPriceItems,
   unavailableVariantId,
 } from "../lib/cart/pricing";
+import { CheckoutSteps } from "./CheckoutSteps";
 
 type Schemas = components["schemas"];
 
@@ -23,7 +24,7 @@ type Pricing =
   | { state: "error"; message: string; unavailableId: number | null };
 
 const linkButton =
-  "inline-flex min-h-11 items-center justify-center rounded-control px-4 text-base font-medium";
+  "inline-flex min-h-12 items-center justify-center rounded-control px-4 text-base font-medium";
 
 /**
  * Shows the cart. The browser keeps only which items and how many; every price shown here
@@ -45,7 +46,6 @@ export function CartView() {
     [cart],
   );
 
-  // Names and pictures: one call per product, once.
   useEffect(() => {
     const toLoad = slugKey === "" ? [] : slugKey.split("|").filter((s) => !loaded.current.has(s));
     toLoad.forEach((slug) => loaded.current.add(slug));
@@ -66,7 +66,6 @@ export function CartView() {
     });
   }, [slugKey]);
 
-  // Prices: whenever the cart changes, ask the server again.
   useEffect(() => {
     if (cart.length === 0) {
       setPricing({ state: "idle" });
@@ -103,8 +102,9 @@ export function CartView() {
 
   if (cart.length === 0) {
     return (
-      <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold">Your cart</h1>
+      <div className="flex flex-col gap-4">
+        <CheckoutSteps current={1} />
+        <h1 className="font-display text-3xl font-semibold">Shopping cart</h1>
         <p className="text-ink-muted">Your cart is empty.</p>
         <Link
           href="/products"
@@ -119,8 +119,9 @@ export function CartView() {
   const ready = pricing.state === "ready";
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Your cart</h1>
+    <div className="flex flex-col gap-5">
+      <CheckoutSteps current={1} />
+      <h1 className="font-display text-3xl font-semibold">Shopping cart</h1>
 
       {pricing.state === "error" && (
         <div role="alert" className="flex flex-col gap-2 text-danger">
@@ -137,44 +138,47 @@ export function CartView() {
         </div>
       )}
 
-      <ul>
-        {cart.map((line) => {
-          const display = lineDisplay(line, products[line.productSlug]);
-          const priced = pricing.state === "ready" ? pricing.lines.get(line.variantId) : undefined;
-          return (
-            <CartLineRow
-              key={line.variantId}
-              name={display.name}
-              variantLabel={display.variant ? variantLabel(display.variant) : undefined}
-              imageUrl={display.imageUrl}
-              quantity={line.quantity}
-              unitPriceDisplay={priced?.unit_price.display}
-              lineTotalDisplay={priced?.line_total.display}
-              onQuantityChange={(quantity) => setQuantity(line.variantId, quantity)}
-              onRemove={() => remove(line.variantId)}
-            />
-          );
-        })}
-      </ul>
+      <div className="grid gap-5 md:grid-cols-[1fr_20rem] md:items-start">
+        <ul>
+          {cart.map((line) => {
+            const display = lineDisplay(line, products[line.productSlug]);
+            const priced = pricing.state === "ready" ? pricing.lines.get(line.variantId) : undefined;
+            return (
+              <CartLineRow
+                key={line.variantId}
+                name={display.name}
+                variantLabel={display.variant ? variantLabel(display.variant) : undefined}
+                imageUrl={display.imageUrl}
+                quantity={line.quantity}
+                unitPriceDisplay={priced?.unit_price.display}
+                lineTotalDisplay={priced?.line_total.display}
+                onQuantityChange={(quantity) => setQuantity(line.variantId, quantity)}
+                onRemove={() => remove(line.variantId)}
+              />
+            );
+          })}
+        </ul>
 
-      <CartSummary
-        subtotalDisplay={pricing.state === "ready" ? pricing.subtotal : undefined}
-        note="Delivery is added at checkout."
-        action={
-          ready ? (
-            <Link
-              href="/checkout"
-              className={`${linkButton} w-full bg-accent text-on-accent hover:bg-accent-hover`}
-            >
-              Checkout
-            </Link>
-          ) : (
-            <Button fullWidth disabled>
-              Checkout
-            </Button>
-          )
-        }
-      />
+        <CartSummary
+          className="md:sticky md:top-20"
+          subtotalDisplay={pricing.state === "ready" ? pricing.subtotal : undefined}
+          note="Delivery is added at checkout."
+          action={
+            ready ? (
+              <Link
+                href="/checkout"
+                className={`${linkButton} w-full bg-accent text-on-accent hover:bg-accent-hover`}
+              >
+                Proceed to Checkout
+              </Link>
+            ) : (
+              <Button fullWidth disabled className="min-h-12">
+                Proceed to Checkout
+              </Button>
+            )
+          }
+        />
+      </div>
     </div>
   );
 }
