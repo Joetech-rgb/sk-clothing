@@ -5,6 +5,8 @@ export interface VariantOption {
   size: string;
   colour: string;
   inStock: boolean;
+  /** A short extra line from the server's data, such as "Only 1 left". */
+  note?: string;
 }
 
 export function variantLabel(variant: Pick<VariantOption, "size" | "colour">): string {
@@ -49,6 +51,7 @@ export function VariantPicker({
           />
           {variantLabel(v)}
           {!v.inStock && <span className="text-sm text-ink-muted">(sold out)</span>}
+          {v.inStock && v.note && <span className="text-sm text-danger">{v.note}</span>}
         </label>
       ))}
     </fieldset>

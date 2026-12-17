@@ -16,13 +16,25 @@ export function toProductCard(item: Schemas["ProductListItem"]): Omit<ProductCar
   };
 }
 
+/**
+ * A short stock warning from the server's own count. It speaks only about the last item, because
+ * any other threshold would be a business rule the client has not given us.
+ */
+export function stockNote(available: number): string | null {
+  return available === 1 ? "Only 1 left" : null;
+}
+
 export function toVariantOptions(product: Schemas["ProductDetail"]): VariantOption[] {
-  return product.variants.map((v) => ({
-    id: v.id,
-    size: v.size,
-    colour: v.colour,
-    inStock: v.in_stock,
-  }));
+  return product.variants.map((v) => {
+    const note = v.in_stock ? stockNote(v.available) : null;
+    return {
+      id: v.id,
+      size: v.size,
+      colour: v.colour,
+      inStock: v.in_stock,
+      ...(note ? { note } : {}),
+    };
+  });
 }
 
 /** The tiers the server filled in for one variant, lowest quantity first. No maths here. */
